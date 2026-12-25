@@ -566,7 +566,7 @@
 
         <!-- Right Pane: YouTube Player + Bilingual Details + Navigation -->
         <div class="flex flex-col p-4 sm:p-6 bg-[#fcfcfa] overflow-y-auto thin-scroll">
-          <!-- YouTube Video Container (Direct reliable iframe + Auto-Maximize) -->
+          <!-- YouTube Video Container (Rebuilt cleanly on each open + Auto-Maximize) -->
           <div
             id="video-stage-container"
             class="relative w-full aspect-video bg-[#111111] rounded-md overflow-hidden shadow-md flex-shrink-0"
@@ -864,9 +864,10 @@
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
     });
 
-    // Layer 2: ESRI World Terrain Base (FREE, NO API KEY, pure shaded relief surface with ZERO labels/roads)
+    // Layer 2: ESRI World Terrain Base (鎖定 maxNativeZoom，放大超過時自動平滑拉伸不報錯)
     const digitalTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 13,
+      maxNativeZoom: 10,
+      maxZoom: 18,
       attribution: 'Tiles &copy; Esri / USGS'
     });
 
@@ -929,7 +930,6 @@
     let activeCategory = 'all';
     let currentWorkIndex = 0;
     let markerMap = {};
-    let ytPlayerInstance = null;
 
     const worksListEl = document.getElementById('works-list');
     const workCountEl = document.getElementById('work-count');
@@ -1018,7 +1018,6 @@
     const theatreBackdrop = document.getElementById('video-theatre-backdrop');
     const minimizeVideoBtn = document.getElementById('minimize-video-btn');
     const expandVideoBtn = document.getElementById('expand-video-btn');
-    const ytIframe = document.getElementById('yt-iframe');
 
     function maximizeVideo() {
       videoStage.classList.add('maximized');
@@ -1039,8 +1038,7 @@
     function attachYouTubeListener() {
       if (typeof YT !== 'undefined' && YT.Player) {
         try {
-          if (ytPlayerInstance) ytPlayerInstance.destroy();
-          ytPlayerInstance = new YT.Player('yt-iframe', {
+          new YT.Player('yt-iframe', {
             events: {
               onStateChange: (event) => {
                 if (event.data === YT.PlayerState.PLAYING) {
@@ -1052,7 +1050,7 @@
             }
           });
         } catch (err) {
-          // Graceful fallback: iframe still plays normally with manual Theatre button
+          // 即使 API 未就緒，iframe 本身依然可以正常播放
         }
       }
     }
@@ -1080,10 +1078,22 @@
       svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,${heading},0,0,0&output=svembed`;
       svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}&heading=${heading}`;
 
-      // Direct reliable YouTube Embed URL
+      // Rebuild a clean YouTube iframe every time to prevent disappearance
       minimizeVideo();
-      ytIframe.src = `https://www.youtube.com/embed/${work.youtubeId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
-      setTimeout(attachYouTubeListener, 400);
+      const stage = document.getElementById('video-stage-container');
+      const oldIframe = document.getElementById('yt-iframe');
+      if (oldIframe) oldIframe.remove();
+
+      const newIframe = document.createElement('iframe');
+      newIframe.id = 'yt-iframe';
+      newIframe.title = 'YouTube video player';
+      newIframe.className = 'w-full h-full border-0';
+      newIframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      newIframe.allowFullscreen = true;
+      newIframe.src = `https://www.youtube.com/embed/${work.youtubeId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+      stage.insertBefore(newIframe, document.getElementById('minimize-video-btn'));
+
+      setTimeout(attachYouTubeListener, 500);
 
       splitModal.classList.remove('hidden');
     }
@@ -1092,7 +1102,8 @@
       minimizeVideo();
       splitModal.classList.add('hidden');
       svIframe.src = 'about:blank';
-      ytIframe.src = 'about:blank';
+      const activeYt = document.getElementById('yt-iframe');
+      if (activeYt) activeYt.src = 'about:blank';
     }
 
     document.getElementById('modal-close-btn').addEventListener('click', closeWorkModal);

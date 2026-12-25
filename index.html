@@ -2,12 +2,12 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>臺灣地質圖 / Spatial Moving Images — Video Art Map Portfolio</title>
-  <meta name="description" content="An interactive map-based video art, experimental film, and music video portfolio anchored across Taiwan's topography, inspired by the 1:400,000 Geologic Map of Taiwan." />
-  <meta name="keywords" content="video art, experimental film, music video, spatial moving images, Taiwan geology map, interactive portfolio, Leaflet.js" />
-  <meta property="og:title" content="臺灣地質圖 / Spatial Moving Images" />
-  <meta property="og:description" content="Explore 13 spatial works, letter-exchange films, and self-produced music videos mapped across Taiwan." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>空間媒介質地圖 / Spatial Mediation Map — oahzlyt 趙儷童</title>
+  <meta name="description" content="空間媒介質地圖 (Spatial Mediation Map) — 由藝術家 oahzlyt 趙儷童創作的線上錄像地圖作品集，探索數位等高線表面與傳統紙本地質圖之間的連綿空間與媒介質地。" />
+  <meta name="keywords" content="空間媒介質地圖, Spatial Mediation Map, oahzlyt, 趙儷童, video art, experimental film, music video, Taiwan geology map" />
+  <meta property="og:title" content="空間媒介質地圖 / Spatial Mediation Map" />
+  <meta property="og:description" content="Explore 13 spatial works, letter-exchange films, and self-produced music videos mapped across Taiwan by oahzlyt 趙儷童." />
   <meta property="og:type" content="website" />
 
   <!-- Tailwind CSS -->
@@ -54,42 +54,41 @@
       width: 100vw;
       height: 100vh;
       z-index: 1;
-      background-color: #f6f6f2;
+      background-color: #ffffff;
     }
 
-    /* Subtle hairline architectural grid overlay over the map */
+    /* Subtle hairline architectural grid overlay */
     #grid-overlay {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 5;
       background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+        linear-gradient(to right, rgba(17, 17, 17, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.03) 1px, transparent 1px);
       background-size: 96px 96px;
     }
 
-    /* Map layer visual styling */
-    body.layer-geologic .leaflet-tile-pane {
-      filter: brightness(1.18) contrast(0.75) saturate(0.22) grayscale(0.55);
+    /* Pure Cartographic Styling via Open-Source Tile Layers */
+    body.layer-paper .leaflet-tile-pane {
+      filter: none;
       transition: filter 0.35s ease;
     }
-    body.layer-geology400k .leaflet-tile-pane {
-      filter: none;
-      opacity: 1;
-      transition: filter 0.35s ease, opacity 0.35s ease;
+    body.layer-digital .leaflet-tile-pane {
+      filter: brightness(1.12) contrast(0.8) saturate(0.18) grayscale(0.75);
+      transition: filter 0.35s ease;
     }
 
     /* Clean Cartographic Panels */
     .carto-panel {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--hairline);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
     }
 
-    /* Leaflet Attribution & Zoom Controls minimal theme */
+    /* Leaflet Controls minimal theme */
     .leaflet-control-zoom {
       border: 1px solid var(--hairline) !important;
       border-radius: 6px !important;
@@ -97,7 +96,7 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
     }
     .leaflet-control-zoom a {
-      background: rgba(255, 255, 255, 0.9) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
       color: var(--ink-charcoal) !important;
       border-bottom: 1px solid var(--hairline) !important;
       font-weight: 400 !important;
@@ -167,7 +166,7 @@
       height: 18px;
       border-radius: 50%;
       border: 2px solid #ffffff;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
       box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.45), 0 2px 8px rgba(0, 0, 0, 0.18);
@@ -180,7 +179,7 @@
       font-weight: 600;
       letter-spacing: 0.05em;
       color: var(--ink-charcoal);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(17, 17, 17, 0.18);
       padding: 1px 4px;
       border-radius: 3px;
@@ -202,7 +201,7 @@
       border-color: var(--ink-charcoal);
     }
 
-    /* Leaflet custom tooltip styling */
+    /* Leaflet tooltip */
     .leaflet-tooltip.archive-tooltip {
       background: rgba(17, 17, 17, 0.92);
       color: #ffffff;
@@ -217,7 +216,7 @@
       border-top-color: rgba(17, 17, 17, 0.92);
     }
 
-    /* Custom subtle scrollbar for sidebar */
+    /* Custom subtle scrollbar */
     .thin-scroll::-webkit-scrollbar {
       width: 4px;
     }
@@ -257,57 +256,85 @@
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
     }
 
-    /* Mobile adjustments */
-    @media (max-width: 768px) {
+    /* Responsive Layout: Desktop narrow window & Mobile */
+    @media (max-width: 900px) {
       #sidebar-panel {
-        top: auto !important;
-        bottom: 12px !important;
-        left: 12px !important;
-        right: 12px !important;
-        width: auto !important;
-        max-height: 46vh !important;
+        width: 260px;
+      }
+      #title-panel {
+        max-width: 260px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #title-panel {
+        top: 10px !important;
+        left: 10px !important;
+        right: 10px !important;
+        max-width: none !important;
+        padding: 8px 10px !important;
+      }
+      #title-inner {
+        padding: 6px 10px !important;
       }
       #layer-switcher {
-        top: 86px !important;
-        right: 12px !important;
-        left: 12px !important;
+        top: 108px !important;
+        right: 10px !important;
+        left: 10px !important;
         justify-content: center;
       }
-      #geology-note {
-        display: none !important;
+      #sidebar-panel {
+        top: auto !important;
+        bottom: 10px !important;
+        left: 10px !important;
+        right: 54px !important;
+        width: auto !important;
+        max-height: 42vh !important;
+      }
+      #pegman-wrapper {
+        bottom: 98px !important;
+        right: 10px !important;
       }
       #video-stage-container.maximized {
-        inset: 4vh 2vw !important;
+        inset: 18vh 2vw auto 2vw !important;
         width: 96vw !important;
-        height: 58vh !important;
-        top: 21vh !important;
+        height: 56vh !important;
       }
     }
   </style>
 </head>
-<body class="layer-geology400k">
+<body class="layer-paper">
 
   <!-- Full-Viewport Interactive Map -->
-  <div id="map" role="application" aria-label="Interactive Taiwan Spatial Video Art Map"></div>
+  <div id="map" role="application" aria-label="Interactive Taiwan Spatial Mediation Map"></div>
   <div id="grid-overlay"></div>
 
   <!-- Top-Left: Archival Title Box -->
-  <header class="fixed top-4 left-4 z-20 carto-panel rounded-md px-4 py-3 max-w-[320px]">
-    <div class="border border-[#111111]/20 px-3 py-2 bg-white/60 rounded-sm">
-      <h1 class="font-serif-archive text-[17px] sm:text-[18px] leading-snug tracking-[0.06em] font-semibold text-[#111111]">
-        臺灣地質圖
-        <span class="block text-[10px] font-sans font-medium tracking-[0.18em] uppercase text-neutral-700 mt-0.5">
-          SPATIAL MOVING IMAGES
-        </span>
-      </h1>
-      <div class="mt-2 pt-1.5 border-t border-[#111111]/10 flex items-center justify-between text-[9px] font-mono tracking-[0.14em] text-neutral-500 uppercase">
-        <span>SCALE 1:400,000</span>
+  <header id="title-panel" class="fixed top-4 left-4 z-20 carto-panel rounded-md px-4 py-3 max-w-[320px] transition-all">
+    <div id="title-inner" class="border border-[#111111]/20 px-3 py-2 bg-white/70 rounded-sm">
+      <div class="flex items-start justify-between gap-2">
+        <h1 class="font-serif-archive text-[16px] sm:text-[18px] leading-snug tracking-[0.06em] font-semibold text-[#111111]">
+          空間媒介質地圖
+          <span class="block text-[9.5px] font-sans font-medium tracking-[0.16em] uppercase text-neutral-700 mt-0.5">
+            SPATIAL MEDIATION MAP
+          </span>
+        </h1>
+        <button
+          type="button"
+          id="about-btn"
+          class="px-2 py-0.5 rounded border border-[#111111]/20 text-[9px] font-mono uppercase tracking-wider text-neutral-600 hover:bg-[#111111] hover:text-white transition-colors flex-shrink-0"
+        >
+          About
+        </button>
+      </div>
+      <div class="mt-2 pt-1.5 border-t border-[#111111]/10 flex items-center justify-between text-[9px] font-mono tracking-[0.1em] text-neutral-500">
         <span>TAIWAN</span>
+        <span class="text-neutral-700 font-medium">Creator: oahzlyt 趙儷童</span>
       </div>
     </div>
   </header>
 
-  <!-- Top-Right: EXACTLY 2-Tab Map Layer Switcher -->
+  <!-- Top-Right: 2-Tab Map Layer Switcher -->
   <nav
     id="layer-switcher"
     aria-label="Map Layer Switcher"
@@ -315,44 +342,31 @@
   >
     <button
       type="button"
-      data-layer="geology400k"
-      class="layer-btn active px-3.5 py-1.5 rounded text-[11px] font-medium tracking-wide transition-colors bg-[#111111] text-white"
+      data-layer="paper"
+      class="layer-btn active px-3 py-1.5 rounded text-[10.5px] sm:text-[11px] font-medium tracking-wide transition-colors bg-[#111111] text-white whitespace-nowrap"
     >
-      1:400K Taiwan Geology
+      Paper Geological Map
     </button>
     <button
       type="button"
-      data-layer="geologic"
-      class="layer-btn px-3.5 py-1.5 rounded text-[11px] font-medium tracking-wide transition-colors text-neutral-700 hover:bg-black/5"
+      data-layer="digital"
+      class="layer-btn px-3 py-1.5 rounded text-[10.5px] sm:text-[11px] font-medium tracking-wide transition-colors text-neutral-700 hover:bg-black/5 whitespace-nowrap"
     >
-      Geologic Minimal
+      Digital Topographic Map
     </button>
   </nav>
-
-  <!-- Subtle Helper Notice for 1:400K Overlay -->
-  <div
-    id="geology-note"
-    class="fixed top-16 right-4 z-20 carto-panel rounded-md px-3.5 py-2.5 max-w-[270px]"
-  >
-    <div class="text-[9px] font-mono uppercase tracking-[0.14em] text-[#c84b31] font-semibold">
-      1:400K WMTS Layer
-    </div>
-    <p class="mt-1 text-[10.5px] leading-relaxed text-neutral-600">
-      Connected to Academia Sinica WMTS tile service. Switch to <strong>Geologic Minimal</strong> if the archive server is slow or unavailable.
-    </p>
-  </div>
 
   <!-- Left Floating Glassmorphism Sidebar -->
   <aside
     id="sidebar-panel"
-    class="fixed top-[140px] left-4 z-20 w-[300px] max-h-[calc(100vh-160px)] carto-panel rounded-md flex flex-col overflow-hidden transition-all duration-300"
+    class="fixed top-[148px] left-4 z-20 w-[300px] max-h-[calc(100vh-168px)] carto-panel rounded-md flex flex-col overflow-hidden transition-all duration-300"
   >
     <!-- Sidebar Header + Collapse Button -->
-    <div class="px-3.5 py-2.5 border-b border-[#111111]/10 flex items-center justify-between bg-white/50">
+    <div class="px-3.5 py-2.5 border-b border-[#111111]/10 flex items-center justify-between bg-white/55">
       <div class="flex items-center gap-2">
         <span class="w-1.5 h-1.5 rounded-full bg-[#c84b31]"></span>
-        <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-neutral-700 font-semibold">
-          Index · <span id="work-count">5</span> Works
+        <span class="text-[10px] font-mono uppercase tracking-[0.14em] text-neutral-700 font-semibold">
+          Index · <span id="work-count">13</span> Works
         </span>
       </div>
       <button
@@ -367,28 +381,35 @@
 
     <!-- Collapsible Content Wrapper -->
     <div id="sidebar-body" class="flex flex-col min-h-0 flex-1">
-      <!-- 3 English Category Filter Tabs -->
-      <div class="p-2 border-b border-[#111111]/10 grid grid-cols-3 gap-1 bg-white/30">
+      <!-- 4 Category Filter Tabs (All + 3 Categories) -->
+      <div class="p-2 border-b border-[#111111]/10 grid grid-cols-4 gap-1 bg-white/35">
+        <button
+          type="button"
+          data-cat="all"
+          class="cat-tab active px-1 py-1.5 rounded text-[9px] font-medium tracking-wide bg-[#111111] text-white transition-colors truncate"
+        >
+          All
+        </button>
         <button
           type="button"
           data-cat="spatial"
-          class="cat-tab active px-1.5 py-1.5 rounded text-[9.5px] font-medium tracking-wide bg-[#111111] text-white transition-colors truncate"
+          class="cat-tab px-1 py-1.5 rounded text-[9px] font-medium tracking-wide text-neutral-700 hover:bg-black/5 transition-colors truncate"
         >
-          Spatial Works
+          Spatial
         </button>
         <button
           type="button"
           data-cat="letters"
-          class="cat-tab px-1.5 py-1.5 rounded text-[9.5px] font-medium tracking-wide text-neutral-700 hover:bg-black/5 transition-colors truncate"
+          class="cat-tab px-1 py-1.5 rounded text-[9px] font-medium tracking-wide text-neutral-700 hover:bg-black/5 transition-colors truncate"
         >
-          Letters Project
+          Letters
         </button>
         <button
           type="button"
           data-cat="mv"
-          class="cat-tab px-1.5 py-1.5 rounded text-[9.5px] font-medium tracking-wide text-neutral-700 hover:bg-black/5 transition-colors truncate"
+          class="cat-tab px-1 py-1.5 rounded text-[9px] font-medium tracking-wide text-neutral-700 hover:bg-black/5 transition-colors truncate"
         >
-          Music Video
+          MV
         </button>
       </div>
 
@@ -397,8 +418,8 @@
     </div>
   </aside>
 
-  <!-- Bottom-Right: Draggable Pegman Control (above Leaflet Zoom Buttons) -->
-  <div class="fixed bottom-[106px] right-[10px] z-30 flex flex-col items-end gap-2">
+  <!-- Bottom-Right: Draggable Pegman Control -->
+  <div id="pegman-wrapper" class="fixed bottom-[106px] right-[10px] z-30 flex flex-col items-end gap-2">
     <button
       type="button"
       id="pegman-btn"
@@ -413,7 +434,7 @@
     </button>
   </div>
 
-  <!-- Pegman Drag Ghost (Hidden by default) -->
+  <!-- Pegman Drag Ghost -->
   <div id="pegman-ghost" class="hidden">
     <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="12" cy="5.2" r="2.8" fill="#d99a1e" stroke="#111111" stroke-width="1.2" />
@@ -453,7 +474,43 @@
     </button>
   </div>
 
-  <!-- Dual-Pane Split Modal (Street View Left + YouTube & Statement Right) -->
+  <!-- Curatorial Statement Modal (About) -->
+  <div
+    id="about-modal"
+    class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-[#fcfcfa] border border-[#111111]/20 rounded-lg shadow-2xl w-full max-w-xl p-6 sm:p-8 relative">
+      <button
+        type="button"
+        id="about-close-btn"
+        class="absolute top-4 right-4 text-neutral-400 hover:text-[#111111] text-xl leading-none px-2 py-0.5 rounded hover:bg-black/5"
+      >
+        ×
+      </button>
+      <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-[#c84b31] font-semibold">
+        Curatorial Statement / 策展概念
+      </div>
+      <h2 class="font-serif-archive text-xl font-semibold text-[#111111] mt-1.5">
+        空間媒介質地圖 Spatial Mediation Map
+      </h2>
+      <div class="mt-4 space-y-4 text-[13px] leading-relaxed text-neutral-700">
+        <p>
+          這是一個以地理座標為介面的錄像作品集與線上策展。網站切換於兩種地圖基底之間：<strong>數位等高線圖（Digital Topographic Map）</strong>呼應數位模型空間中連綿起伏的表面；<strong>紙本地質圖（Paper Geological Map）</strong>則承載傳統媒介的物質與歷史質地。這些影片皆試圖呈現身體與空間經由運動所生成的連綿場域，並在影像媒介面的湍動之中，顯影出一種感知的質地。
+        </p>
+        <p class="text-[12.5px] text-neutral-600 pt-3 border-t border-[#111111]/10">
+          This site functions as a geo-indexed video portfolio and online exhibition. Toggling between two cartographic substrates—the <strong>Digital Topographic Map</strong>, reflecting the continuous surface of digital modeling space, and the <strong>Paper Geological Map</strong>, carrying the tactile texture of traditional print media—each work traces a continuous spatial field shaped by motion, revealing a sensory texture through the turbulence of the moving-image medium.
+        </p>
+      </div>
+      <div class="mt-6 pt-3 border-t border-[#111111]/10 text-[10px] font-mono text-neutral-500 flex justify-between">
+        <span>Creator: oahzlyt 趙儷童</span>
+        <span>Taiwan · 2024–2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual-Pane Split Modal (Street View Left + YouTube & Bilingual Statement Right) -->
   <div
     id="split-modal"
     class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
@@ -483,7 +540,7 @@
       <!-- Split Content Body -->
       <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-0 overflow-y-auto lg:overflow-hidden">
         <!-- Left Pane: Embedded Google Street View -->
-        <div class="relative bg-neutral-200 min-h-[260px] lg:min-h-[480px] border-b lg:border-b-0 lg:border-r border-[#111111]/12 flex flex-col">
+        <div class="relative bg-neutral-200 min-h-[240px] lg:min-h-[480px] border-b lg:border-b-0 lg:border-r border-[#111111]/12 flex flex-col">
           <iframe
             id="streetview-iframe"
             title="Google Street View Embed"
@@ -508,7 +565,7 @@
           </div>
         </div>
 
-        <!-- Right Pane: YouTube Player + Details + Navigation -->
+        <!-- Right Pane: YouTube Player + Bilingual Details + Navigation -->
         <div class="flex flex-col p-4 sm:p-6 bg-[#fcfcfa] overflow-y-auto thin-scroll">
           <!-- YouTube Video Container (Auto-Maximizes on Play) -->
           <div
@@ -539,9 +596,9 @@
               <span>·</span>
               <span id="modal-coords" class="text-neutral-600">25.1536, 121.5437</span>
             </div>
-            <p id="modal-desc" class="mt-4 text-[13.5px] leading-relaxed text-neutral-700">
-              I use my body motion to break the park's strict symmetry and one-point perspective.
-            </p>
+            <!-- Bilingual Statements -->
+            <p id="modal-desc-zh" class="mt-4 text-[13px] leading-relaxed text-[#111111]"></p>
+            <p id="modal-desc-en" class="mt-2.5 text-[12.5px] leading-relaxed text-neutral-600"></p>
           </div>
 
           <!-- Previous / Next Work Roaming Buttons -->
@@ -573,7 +630,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
-    // Complete Dataset (13 works)
+    // Complete Dataset (13 works with Bilingual Descriptions & Updated Street View Coordinates)
     const WORKS = [
       // Spatial Works (5)
       {
@@ -584,10 +641,12 @@
         location: "Beitou District, Taipei (5G3V+FF)",
         lat: 25.1536,
         lng: 121.5437,
+        heading: 0,
         year: "2026",
         duration: "4:05",
         youtubeId: "hNmj5469-eM",
-        description: "I use my body motion to break the park's strict symmetry and one-point perspective."
+        descZh: "以身體的移動介入並打破公園裡嚴謹的對稱性與單點透視。",
+        descEn: "I use my body motion to break the park's strict symmetry and one-point perspective."
       },
       {
         index: "02",
@@ -597,10 +656,12 @@
         location: "Mingshanli, Shilin District, Taipei (4G2M+J5)",
         lat: 25.1016,
         lng: 121.5329,
+        heading: 0,
         year: "2026",
         duration: "1:08",
         youtubeId: "28FDvg6Jci4",
-        description: "A former Shinto shrine, turned into a reading room as regimes changed. Following the hill's section, the vertical walk rhythms a sense of elevation, from awe to self."
+        descZh: "前身為神社，隨政權更迭轉化為閱覽室。順著山丘的剖面行走，垂直移動的節奏勾勒出一種從敬畏轉向自我的高程感。",
+        descEn: "A former Shinto shrine, turned into a reading room as regimes changed. Following the hill's section, the vertical walk rhythms a sense of elevation, from awe to self."
       },
       {
         index: "03",
@@ -610,10 +671,12 @@
         location: "Guangmingli, East District, Hsinchu (QXPX+M4)",
         lat: 24.7867,
         lng: 120.9978,
+        heading: 0,
         year: "2025",
         duration: "0:47",
         youtubeId: "9yVjN62WYLE",
-        description: "Investigating reflected illusion through the stainless steel sculpture by Yuyu Yang (楊英風)."
+        descZh: "透過探索楊英風的不鏽鋼雕塑，試圖辨識並拆解反射所創造的空間幻象。",
+        descEn: "Investigating reflected illusion through the stainless steel sculpture by Yuyu Yang (楊英風)."
       },
       {
         index: "04",
@@ -623,10 +686,12 @@
         location: "Tainan Coastline (23.011323, 120.121101)",
         lat: 23.011323,
         lng: 120.121101,
+        heading: 0,
         year: "2026",
         duration: "6:37",
         youtubeId: "_3LTwzaxGHg",
-        description: "Exploring the radial relationship between the body and the curvature of the Earth."
+        descZh: "探索身體與地球曲率之間的半徑關係。",
+        descEn: "Exploring the radial relationship between the body and the curvature of the Earth."
       },
       {
         index: "05",
@@ -636,10 +701,12 @@
         location: "Chikanli, West Central District, Tainan (X6W2+H8)",
         lat: 22.9964,
         lng: 120.2008,
+        heading: 0,
         year: "2026",
         duration: "0:39",
         youtubeId: "1jIWGFH5wdQ",
-        description: "Examining the spatial proportion between the facade width and depth of Kaiji Wu Temple (開基武廟)."
+        descZh: "觀察開基武廟的面寬與深度之間所形成的空間比例關係。",
+        descEn: "Examining the spatial proportion between the facade width and depth of Kaiji Wu Temple (開基武廟)."
       },
 
       // Letters Project (1)
@@ -651,10 +718,12 @@
         location: "Hushanli, Beitou District, Taipei (5G5R+23)",
         lat: 25.1576,
         lng: 121.5402,
+        heading: 0,
         year: "2026",
         duration: "1:56",
         youtubeId: "xZCH4hC3jGA",
-        description: "I’ve started a letter-exchange project with my friend Yu. I’ll send her my videos, and she’ll reply with her lucid-dream-like diary as our conversation about life. — concept wall / breakthrough dizziness / actual world / medium of experience."
+        descZh: "與友人 Yu 展開的書信交換計畫。我寄出影像，她則以宛如清醒夢境般的日記回信，展開關於生命的對話——概念牆 / 突破暈眩 / 現實世界 / 體驗的媒介。",
+        descEn: "I’ve started a letter-exchange project with my friend Yu. I’ll send her my videos, and she’ll reply with her lucid-dream-like diary as our conversation about life. — concept wall / breakthrough dizziness / actual world / medium of experience."
       },
 
       // Music Video (7)
@@ -666,23 +735,27 @@
         location: "Xinrenli, Xinyi District, Taipei (2HW7+XV)",
         lat: 25.0474,
         lng: 121.5647,
+        heading: 0,
         year: "2026",
         duration: "4:01",
         youtubeId: "uDhgdmQ716k",
-        description: "The shifting play of light and shadow echoes the emotional resonance of the lyrics."
+        descZh: "光影的撥動呼應著歌詞裡的內在感受。",
+        descEn: "The shifting play of light and shadow echoes the emotional resonance of the lyrics."
       },
       {
         index: "08",
         category: "mv",
         categoryLabel: "Music Video",
         title: "Charlotte Adigéry & Bolis Pupul - HAHA",
-        location: "Duonali, Maolin District, Kaohsiung (WPC6+88)",
-        lat: 22.9208,
-        lng: 120.7108,
+        location: "紅塵峽谷, Maolin District, Kaohsiung",
+        lat: 22.9216565,
+        lng: 120.7087958,
+        heading: 8.78,
         year: "2026",
         duration: "2:12",
         youtubeId: "fjfXCsvklA4",
-        description: "Light simulates the pressure and release of a calligraphy brush, eventually entering the space of the brushstrokes to experience the dizziness within motion."
+        descZh: "以光模擬寫書法時壓筆與提筆的力道，最終進入書法筆觸的空間當中，感受動作裡的暈眩。",
+        descEn: "Light simulates the pressure and release of a calligraphy brush, eventually entering the space of the brushstrokes to experience the dizziness within motion."
       },
       {
         index: "09",
@@ -692,10 +765,12 @@
         location: "Xiaoyoukeng, Yangmingshan, Taipei",
         lat: 25.1765,
         lng: 121.5480,
+        heading: 0,
         year: "2024",
         duration: "3:36",
         youtubeId: "kiUyPr7n6Nc",
-        description: "Digitally perforating analog film photographs to signify how light-writing and image development operate as a unified experience across layers. The red blocks highlight the mediated presence of the image manipulated on a computer screen."
+        descZh: "將底片相片進行數位穿孔，象徵底片中光書寫與顯像是穿過層層圖層的一體經驗；紅色塊則凸顯畫面在電腦上被操作的媒介感。",
+        descEn: "Digitally perforating analog film photographs to signify how light-writing and image development operate as a unified experience across layers. The red blocks highlight the mediated presence of the image manipulated on a computer screen."
       },
       {
         index: "10",
@@ -705,10 +780,12 @@
         location: "THSR approaching Taichung Station (24.172455, 120.628444)",
         lat: 24.172455,
         lng: 120.628444,
+        heading: 0,
         year: "2024",
         duration: "3:03",
         youtubeId: "OIVXWj6Y0hQ",
-        description: "The speed of the High Speed Rail generates 'frozen condensations' in the photographs—forms born from pixels failing to complete capture, exposing how digital images are constructed. This somatic, defamiliarized visual presentation conveys a sensation where velocity overwhelms space."
+        descZh: "高鐵的速度讓照片產生「凍凝體」，像素來不及完成捕捉所生成的形態揭發了數位圖像的建構方式，並以體感與陌生化的畫面呈現速度大於空間的感受。",
+        descEn: "The speed of the High Speed Rail generates 'frozen condensations' in the photographs—forms born from pixels failing to complete capture, exposing how digital images are constructed. This somatic, defamiliarized visual presentation conveys a sensation where velocity overwhelms space."
       },
       {
         index: "11",
@@ -718,10 +795,12 @@
         location: "Wulaili, Wulai District, New Taipei City (RHW2+XQ)",
         lat: 24.8474,
         lng: 121.5519,
+        heading: 0,
         year: "2024",
         duration: "3:24",
         youtubeId: "LCufJ3eIFPg",
-        description: "Following the divisions of the canvas, Guo Xi's 'Early Spring' is folded (echoing the song's 'Dark Spring'). The folding opens a transitional corridor of temporal scenery, leading into all stacked and layered experiences."
+        descZh: "順著畫布的分割，摺疊郭熙的《早春圖》（呼應歌曲的《深春》）。摺疊後的畫布浮現出一道時間景色的通道空間，最終通往所有被疊放的經驗。",
+        descEn: "Following the divisions of the canvas, Guo Xi's 'Early Spring' is folded (echoing the song's 'Dark Spring'). The folding opens a transitional corridor of temporal scenery, leading into all stacked and layered experiences."
       },
       {
         index: "12",
@@ -729,12 +808,14 @@
         categoryLabel: "Music Video",
         title: "deca joins - outro",
         location: "Northbound Highway from Taichung",
-        lat: 24.2200,
-        lng: 120.6500,
+        lat: 24.0749769,
+        lng: 120.5231556,
+        heading: 109.69,
         year: "2024",
         duration: "2:55",
         youtubeId: "d3x-H2-0qWw",
-        description: "A nocturnal landscape of velocity. Lights at varying distances move at different speeds and trajectories, yet upon shifting spatial dimensions, their temporalities become synchronized."
+        descZh: "夜晚的速度景色。不同距離光的運動速度與軌跡各異，然而在空間向度轉換後，光的時間變得同步。",
+        descEn: "A nocturnal landscape of velocity. Lights at varying distances move at different speeds and trajectories, yet upon shifting spatial dimensions, their temporalities become synchronized."
       },
       {
         index: "13",
@@ -742,12 +823,14 @@
         categoryLabel: "Music Video",
         title: "王菲 Faye Wong - 守護天使 guardian angel",
         location: "Bitan, Xindian District, New Taipei City",
-        lat: 24.9566,
-        lng: 121.5356,
+        lat: 24.9646117,
+        lng: 121.5338883,
+        heading: 57.89,
         year: "2024",
         duration: "3:39",
         youtubeId: "0XkwHx7xQvU",
-        description: "Translating the nocturnal experience of water into the emotional texture of the song."
+        descZh: "將夜晚水的經驗轉化為歌曲的感受。",
+        descEn: "Translating the nocturnal experience of water into the emotional texture of the song."
       }
     ];
 
@@ -761,37 +844,49 @@
     // Zoom control at bottom-right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Base Tile Layer (OpenTopoMap - reliably loaded & heavily muted via CSS)
-    L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-      maxZoom: 17,
-      attribution: '&copy; OpenTopoMap'
-    }).addTo(map);
+    // Layer 1 Base: Open-Source Minimal White Base (CartoDB Positron No Labels - crisp borders on pure white)
+    const whiteBorderBase = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    });
 
-    // 1:400K Taiwan Geology Overlay (Default Active)
-    // 1:400K Taiwan Geology Overlay (2016 Geologic Map of Taiwan)
+    // Layer 1 Overlay: 2016 Geologic Map of Taiwan (Academia Sinica WMTS)
     const geologyOverlay = L.tileLayer('https://gis.sinica.edu.tw/tileserver/happyman.php?img=geo2016-png-{z}-{x}-{y}', {
+      maxNativeZoom: 12,
       maxZoom: 18,
       opacity: 0.92,
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
-    }).addTo(map);
+    });
 
-    // Map Layer Switcher Logic (2 tabs only)
-    const geologyNote = document.getElementById('geology-note');
-    let currentLayer = 'geology400k';
+    // Layer 2: Digital Topographic Map (OpenTopoMap - elevation contours)
+    const digitalTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '&copy; OpenTopoMap'
+    });
+
+    // Initial Active Layers: Paper Geological Map (White Borders + 2016 Geology)
+    whiteBorderBase.addTo(map);
+    geologyOverlay.addTo(map);
+
+    // Map Layer Switcher Logic
+    let currentLayer = 'paper';
 
     function switchMapLayer(layerKey) {
       if (layerKey === currentLayer) return;
       currentLayer = layerKey;
 
-      document.body.classList.remove('layer-geology400k', 'layer-geologic');
+      document.body.classList.remove('layer-paper', 'layer-digital');
       document.body.classList.add(`layer-${layerKey}`);
 
-      if (layerKey === 'geology400k') {
+      if (layerKey === 'paper') {
+        if (map.hasLayer(digitalTopoLayer)) map.removeLayer(digitalTopoLayer);
+        whiteBorderBase.addTo(map);
         geologyOverlay.addTo(map);
-        geologyNote.classList.remove('hidden');
       } else {
+        if (map.hasLayer(whiteBorderBase)) map.removeLayer(whiteBorderBase);
         if (map.hasLayer(geologyOverlay)) map.removeLayer(geologyOverlay);
-        geologyNote.classList.add('hidden');
+        digitalTopoLayer.addTo(map);
       }
 
       document.querySelectorAll('.layer-btn').forEach(btn => {
@@ -807,7 +902,7 @@
       btn.addEventListener('click', () => switchMapLayer(btn.dataset.layer));
     });
 
-    // Marker Factory: Hollow White Circle + Soft Halo Pulse + Index Label
+    // Hollow White Circle Halo Marker Factory
     function createHaloMarkerIcon(numStr, isActive = false) {
       return L.divIcon({
         className: 'custom-marker-wrapper',
@@ -826,24 +921,23 @@
     }
 
     // State
-    let activeCategory = 'spatial';
+    let activeCategory = 'all';
     let currentWorkIndex = 0;
     let markerMap = {};
     let ytPlayer = null;
     let ytApiReady = false;
     let pendingVideoId = null;
 
-    // Render Markers & Sidebar List for Active Category
+    // Render Markers & Sidebar List
     const worksListEl = document.getElementById('works-list');
     const workCountEl = document.getElementById('work-count');
     const markersLayer = L.layerGroup().addTo(map);
 
     function renderCategory(catKey) {
       activeCategory = catKey;
-      const filtered = WORKS.filter(w => w.category === catKey);
+      const filtered = catKey === 'all' ? WORKS : WORKS.filter(w => w.category === catKey);
       workCountEl.textContent = filtered.length;
 
-      // Update Tab UI
       document.querySelectorAll('.cat-tab').forEach(tab => {
         const active = tab.dataset.cat === catKey;
         tab.classList.toggle('active', active);
@@ -852,7 +946,6 @@
         tab.classList.toggle('text-neutral-700', !active);
       });
 
-      // Clear & Rebuild Markers
       markersLayer.clearLayers();
       markerMap = {};
       worksListEl.innerHTML = '';
@@ -871,7 +964,6 @@
         marker.on('click', () => openWorkModal(work));
         markerMap[work.index] = marker;
 
-        // Build Sidebar Row
         const li = document.createElement('li');
         li.className = 'px-3.5 py-2.5 hover:bg-black/[0.035] cursor-pointer transition-colors flex items-start gap-2.5';
         li.innerHTML = `
@@ -885,12 +977,11 @@
         worksListEl.appendChild(li);
       });
 
-      // Fit map bounds gently to visible works
       if (filtered.length === 1) {
         map.flyTo([filtered[0].lat, filtered[0].lng], 12, { duration: 1.0 });
       } else if (filtered.length > 1) {
         const groupBounds = L.latLngBounds(filtered.map(w => [w.lat, w.lng]));
-        map.flyToBounds(groupBounds, { padding: [80, 80], duration: 1.0 });
+        map.flyToBounds(groupBounds, { padding: [70, 70], duration: 1.0 });
       }
     }
 
@@ -898,17 +989,29 @@
       tab.addEventListener('click', () => renderCategory(tab.dataset.cat));
     });
 
-    // Sidebar Collapse Toggle
+    // Sidebar Collapse Toggle (Defaults to collapsed on narrow mobile screens)
     const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
     const sidebarBody = document.getElementById('sidebar-body');
-    let sidebarOpen = true;
-    toggleSidebarBtn.addEventListener('click', () => {
-      sidebarOpen = !sidebarOpen;
+    let sidebarOpen = window.innerWidth > 768;
+    function applySidebarState() {
       sidebarBody.classList.toggle('hidden', !sidebarOpen);
       toggleSidebarBtn.textContent = sidebarOpen ? 'Hide' : 'Show';
+    }
+    applySidebarState();
+    toggleSidebarBtn.addEventListener('click', () => {
+      sidebarOpen = !sidebarOpen;
+      applySidebarState();
     });
 
-    // YouTube IFrame API Setup
+    // About Modal Controls
+    const aboutModal = document.getElementById('about-modal');
+    document.getElementById('about-btn').addEventListener('click', () => aboutModal.classList.remove('hidden'));
+    document.getElementById('about-close-btn').addEventListener('click', () => aboutModal.classList.add('hidden'));
+    aboutModal.addEventListener('click', (e) => {
+      if (e.target === aboutModal) aboutModal.classList.add('hidden');
+    });
+
+    // YouTube IFrame API Setup (Reliable Playback + Theatre Auto-Maximize)
     const videoStage = document.getElementById('video-stage-container');
     const theatreBackdrop = document.getElementById('video-theatre-backdrop');
     const minimizeVideoBtn = document.getElementById('minimize-video-btn');
@@ -928,24 +1031,24 @@
     minimizeVideoBtn.addEventListener('click', minimizeVideo);
     theatreBackdrop.addEventListener('click', minimizeVideo);
 
-    function onYouTubeIframeAPIReady() {
+    window.onYouTubeIframeAPIReady = function () {
       ytApiReady = true;
       if (pendingVideoId) {
         loadYouTubeVideo(pendingVideoId);
         pendingVideoId = null;
       }
-    }
+    };
 
     function loadYouTubeVideo(videoId) {
-      if (!ytApiReady) {
+      if (!ytApiReady || typeof YT === 'undefined' || !YT.Player) {
         pendingVideoId = videoId;
         return;
       }
-      if (ytPlayer) {
-        ytPlayer.loadVideoById(videoId);
-        ytPlayer.pauseVideo();
+      if (ytPlayer && typeof ytPlayer.cueVideoById === 'function') {
+        ytPlayer.cueVideoById(videoId);
       } else {
         ytPlayer = new YT.Player('yt-player-mount', {
+          host: 'https://www.youtube-nocookie.com',
           width: '100%',
           height: '100%',
           videoId: videoId,
@@ -953,7 +1056,8 @@
             enablejsapi: 1,
             rel: 0,
             modestbranding: 1,
-            playsinline: 1
+            playsinline: 1,
+            origin: window.location.origin
           },
           events: {
             onStateChange: (event) => {
@@ -975,29 +1079,24 @@
 
     function openWorkModal(work) {
       currentWorkIndex = WORKS.findIndex(w => w.index === work.index);
+      map.flyTo([work.lat, work.lng], 15, { duration: 1.0 });
 
-      // Smoothly fly map to location
-      map.flyTo([work.lat, work.lng], 15, { duration: 1.1 });
-
-      // Update modal fields
       document.getElementById('modal-index').textContent = work.index;
       document.getElementById('modal-cat-badge').textContent = work.categoryLabel;
       document.getElementById('modal-location-top').textContent = work.location;
       document.getElementById('modal-title').textContent = work.title;
       document.getElementById('modal-year').textContent = work.year;
       document.getElementById('modal-duration').textContent = work.duration;
-      document.getElementById('modal-coords').textContent = `${work.lat.toFixed(4)}, ${work.lng.toFixed(4)}`;
-      document.getElementById('modal-desc').textContent = work.description;
+      document.getElementById('modal-coords').textContent = `${work.lat.toFixed(5)}, ${work.lng.toFixed(5)}`;
+      document.getElementById('modal-desc-zh').textContent = work.descZh;
+      document.getElementById('modal-desc-en').textContent = work.descEn;
 
-      // Street View Embed & Fallback Link
-      svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,0,0,0,0&output=svembed`;
-      svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}`;
+      const heading = work.heading || 0;
+      svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,${heading},0,0,0&output=svembed`;
+      svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}&heading=${heading}`;
 
-      // Load YouTube Video
       minimizeVideo();
       loadYouTubeVideo(work.youtubeId);
-
-      // Show Modal
       splitModal.classList.remove('hidden');
     }
 
@@ -1015,7 +1114,6 @@
       if (e.target === splitModal) closeWorkModal();
     });
 
-    // Previous / Next Work Roaming
     document.getElementById('prev-work-btn').addEventListener('click', () => {
       const prevIdx = (currentWorkIndex - 1 + WORKS.length) % WORKS.length;
       openWorkModal(WORKS[prevIdx]);
@@ -1025,13 +1123,14 @@
       openWorkModal(WORKS[nextIdx]);
     });
 
-    // Keyboard Escape support
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (videoStage.classList.contains('maximized')) {
           minimizeVideo();
         } else if (!splitModal.classList.contains('hidden')) {
           closeWorkModal();
+        } else if (!aboutModal.classList.contains('hidden')) {
+          aboutModal.classList.add('hidden');
         }
       }
     });
@@ -1074,7 +1173,6 @@
       const mapRect = document.getElementById('map').getBoundingClientRect();
       const latLng = map.containerPointToLatLng([clientX - mapRect.left, clientY - mapRect.top]);
 
-      // Check proximity to any work (~3km = 3000 meters)
       let nearestWork = null;
       let minDist = Infinity;
       WORKS.forEach(work => {
@@ -1103,8 +1201,8 @@
     window.addEventListener('mouseup', endPegmanDrag);
     window.addEventListener('touchend', endPegmanDrag);
 
-    // Initial render
-    renderCategory('spatial');
+    // Initial render with 'All' overview
+    renderCategory('all');
   </script>
 </body>
 </html>

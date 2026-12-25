@@ -75,7 +75,7 @@
       transition: filter 0.35s ease;
     }
     body.layer-digital .leaflet-tile-pane {
-      filter: brightness(0.96) contrast(1.08) saturate(0.05);
+      filter: brightness(0.92) contrast(1.18) saturate(0.05);
       transition: filter 0.35s ease;
     }
 
@@ -228,25 +228,6 @@
       border-radius: 999px;
     }
 
-    /* Theatre Mode Auto-Maximize (transition removed to prevent blurry scaling) */
-    #video-theatre-backdrop {
-      transition: opacity 0.35s ease;
-    }
-    #video-stage-container {
-      transition: none;
-    }
-    #video-stage-container.maximized {
-      position: fixed !important;
-      inset: 5vh 5vw !important;
-      width: 90vw !important;
-      height: 90vh !important;
-      z-index: 120 !important;
-      aspect-ratio: auto !important;
-      border-radius: 8px !important;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65) !important;
-      background: #000000 !important;
-    }
-
     /* Draggable Pegman ghost */
     #pegman-ghost {
       position: fixed;
@@ -291,11 +272,6 @@
       #pegman-wrapper {
         bottom: 98px !important;
         right: 10px !important;
-      }
-      #video-stage-container.maximized {
-        inset: 18vh 2vw auto 2vw !important;
-        width: 96vw !important;
-        height: 56vh !important;
       }
     }
   </style>
@@ -509,7 +485,7 @@
     </div>
   </div>
 
-  <!-- Dual-Pane Split Modal (Street View Left + YouTube & Bilingual Statement Right) -->
+  <!-- Dual-Pane Split Modal (Street View Left + High-Res Poster & Bilingual Statement Right) -->
   <div
     id="split-modal"
     class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
@@ -564,30 +540,30 @@
           </div>
         </div>
 
-        <!-- Right Pane: YouTube Player + Bilingual Details + Navigation -->
+        <!-- Right Pane: Auto-Fetched High-Res YouTube Poster + Bilingual Details + Navigation -->
         <div class="flex flex-col p-4 sm:p-6 bg-[#fcfcfa] overflow-y-auto thin-scroll">
-          <!-- YouTube Video Container (Rebuilt cleanly on each open + Auto-Maximize) -->
-          <div
-            id="video-stage-container"
-            class="relative w-full aspect-video bg-[#111111] rounded-md overflow-hidden shadow-md flex-shrink-0"
+          <!-- High-Res Poster Button (Clicking opens Theatre Modal directly at full 90vw x 90vh HD size) -->
+          <button
+            type="button"
+            id="video-poster-btn"
+            aria-label="Play film in theatre mode"
+            class="group relative w-full aspect-video bg-[#111111] rounded-md overflow-hidden shadow-md flex-shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#111111]"
           >
-            <iframe
-              id="yt-iframe"
-              title="YouTube video player"
-              class="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
-
-            <!-- Minimize Button (Visible only in Maximized Theatre Mode) -->
-            <button
-              type="button"
-              id="minimize-video-btn"
-              class="hidden absolute top-3 right-3 z-[130] px-3 py-1.5 rounded bg-black/75 hover:bg-[#c84b31] text-white text-[11px] font-mono uppercase tracking-wider border border-white/25 transition-colors"
-            >
-              Minimize ×
-            </button>
-          </div>
+            <img
+              id="video-poster-img"
+              src=""
+              alt="Film preview thumbnail"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] opacity-95 group-hover:opacity-100"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent flex items-center justify-center transition-opacity">
+              <div class="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-black/75 group-hover:bg-[#c84b31] text-white border border-white/25 backdrop-blur-sm shadow-lg transition-all duration-300 group-hover:scale-105">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span class="text-[11px] font-mono uppercase tracking-[0.14em] font-medium">Play Film</span>
+              </div>
+            </div>
+          </button>
 
           <!-- Work Metadata -->
           <div class="mt-5">
@@ -600,7 +576,6 @@
               <span id="modal-duration">4:05</span>
               <span>·</span>
               <span id="modal-coords" class="text-neutral-600">25.1536, 121.5437</span>
-              
             </div>
             <!-- Bilingual Statements -->
             <p id="modal-desc-zh" class="mt-4 text-[13px] leading-relaxed text-[#111111]"></p>
@@ -629,11 +604,24 @@
     </div>
   </div>
 
-  <!-- Dark Backdrop for Maximized Video Theatre Mode -->
-  <div id="video-theatre-backdrop" class="hidden fixed inset-0 z-[110] bg-black/88 backdrop-blur-sm"></div>
-
-  <!-- YouTube IFrame API (for Play/End Auto-Maximize) -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- Full-Screen Theatre Overlay (Created directly at 90vw x 90vh so YouTube starts in HD) -->
+  <div
+    id="theatre-modal"
+    class="hidden fixed inset-0 z-[120] bg-black/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div id="theatre-stage" class="relative w-[92vw] max-w-[1440px] aspect-video max-h-[88vh] bg-black rounded-lg overflow-hidden shadow-2xl">
+      <!-- Clean iframe injected dynamically on click -->
+    </div>
+    <button
+      type="button"
+      id="close-theatre-btn"
+      class="fixed top-4 right-4 z-[130] px-3.5 py-1.5 rounded bg-black/80 hover:bg-[#c84b31] text-white text-[11px] font-mono uppercase tracking-wider border border-white/25 transition-colors"
+    >
+      Minimize ×
+    </button>
+  </div>
 
   <script>
     // Complete Dataset (13 works)
@@ -844,7 +832,7 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Layer 1 Base: ESRI World Light Gray Base (FREE, NO API KEY, minimal pure white/light-gray borders)
+    // Layer 1 Base: ESRI World Light Gray Base (FREE, NO API KEY)
     const whiteBorderBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16,
       attribution: 'Tiles &copy; Esri'
@@ -858,7 +846,7 @@
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
     });
 
-   // Layer 2: ESRI World Hillshade (高解析 3D 地形光影模擬、零文字道路、支援拉近至 Zoom 15 依然銳利)
+    // Layer 2: ESRI World Hillshade (高解析 3D 地形光影模擬、零文字道路、支援拉近至 Zoom 15 依然銳利)
     const digitalTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 15,
       maxZoom: 18,
@@ -1007,67 +995,38 @@
       if (e.target === aboutModal) aboutModal.classList.add('hidden');
     });
 
-    // Video Stage & Theatre Mode
-    const videoStage = document.getElementById('video-stage-container');
-    const theatreBackdrop = document.getElementById('video-theatre-backdrop');
-    const minimizeVideoBtn = document.getElementById('minimize-video-btn');
+    // Full-Screen Theatre Overlay Controls
+    const theatreModal = document.getElementById('theatre-modal');
+    const theatreStage = document.getElementById('theatre-stage');
+    const closeTheatreBtn = document.getElementById('close-theatre-btn');
+    const videoPosterBtn = document.getElementById('video-poster-btn');
+    const videoPosterImg = document.getElementById('video-poster-img');
 
-    function maximizeVideo() {
-      videoStage.classList.add('maximized');
-      theatreBackdrop.classList.remove('hidden');
-      minimizeVideoBtn.classList.remove('hidden');
+    function openTheatre(youtubeId) {
+      theatreStage.innerHTML = '';
+      const iframe = document.createElement('iframe');
+      iframe.title = 'YouTube video player';
+      iframe.className = 'w-full h-full border-0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      theatreStage.appendChild(iframe);
+      theatreModal.classList.remove('hidden');
     }
 
-    function minimizeVideo() {
-      videoStage.classList.remove('maximized');
-      theatreBackdrop.classList.add('hidden');
-      minimizeVideoBtn.classList.add('hidden');
+    function closeTheatre() {
+      theatreModal.classList.add('hidden');
+      theatreStage.innerHTML = '';
     }
 
-    minimizeVideoBtn.addEventListener('click', minimizeVideo);
-    theatreBackdrop.addEventListener('click', minimizeVideo);
-
-    let hasReloadedHD = false;
-
-    function attachYouTubeListener() {
-      if (typeof YT !== 'undefined' && YT.Player) {
-        try {
-          new YT.Player('yt-iframe', {
-            events: {
-              onStateChange: (event) => {
-                if (event.data === YT.PlayerState.PLAYING) {
-                  if (!hasReloadedHD) {
-                    hasReloadedHD = true;
-                    const currentWork = WORKS[currentWorkIndex];
-                    // 先把外框放大到 90vw x 90vh
-                    maximizeVideo();
-                    // 再直接在大框框裡重建並自動播放，讓 YouTube 一開始就抓高畫質 (1080p)
-                    const stage = document.getElementById('video-stage-container');
-                    const oldIframe = document.getElementById('yt-iframe');
-                    if (oldIframe) oldIframe.remove();
-
-                    const hdIframe = document.createElement('iframe');
-                    hdIframe.id = 'yt-iframe';
-                    hdIframe.title = 'YouTube video player';
-                    hdIframe.className = 'w-full h-full border-0';
-                    hdIframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-                    hdIframe.allowFullscreen = true;
-                    hdIframe.src = `https://www.youtube.com/embed/${currentWork.youtubeId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
-                    stage.insertBefore(hdIframe, document.getElementById('minimize-video-btn'));
-
-                    setTimeout(attachYouTubeListener, 500);
-                  } else {
-                    maximizeVideo();
-                  }
-                } else if (event.data === YT.PlayerState.ENDED) {
-                  minimizeVideo();
-                }
-              }
-            }
-          });
-        } catch (err) {}
-      }
-    }
+    videoPosterBtn.addEventListener('click', () => {
+      const currentWork = WORKS[currentWorkIndex];
+      if (currentWork) openTheatre(currentWork.youtubeId);
+    });
+    closeTheatreBtn.addEventListener('click', closeTheatre);
+    theatreModal.addEventListener('click', (e) => {
+      if (e.target === theatreModal) closeTheatre();
+    });
 
     // Dual-Pane Split Modal Controls
     const splitModal = document.getElementById('split-modal');
@@ -1092,33 +1051,21 @@
       svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,${heading},0,0,0&output=svembed`;
       svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}&heading=${heading}`;
 
-      // Rebuild a clean YouTube iframe every time to prevent disappearance
-      minimizeVideo();
-      hasReloadedHD = false;
-      const stage = document.getElementById('video-stage-container');
-      const oldIframe = document.getElementById('yt-iframe');
-      if (oldIframe) oldIframe.remove();
-
-      const newIframe = document.createElement('iframe');
-      newIframe.id = 'yt-iframe';
-      newIframe.title = 'YouTube video player';
-      newIframe.className = 'w-full h-full border-0';
-      newIframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      newIframe.allowFullscreen = true;
-      newIframe.src = `https://www.youtube.com/embed/${work.youtubeId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080`;
-      stage.insertBefore(newIframe, document.getElementById('minimize-video-btn'));
-
-      setTimeout(attachYouTubeListener, 500);
+      // Auto-fetch high-res YouTube thumbnail with safe fallback
+      videoPosterImg.onerror = () => {
+        videoPosterImg.onerror = null;
+        videoPosterImg.src = `https://img.youtube.com/vi/${work.youtubeId}/hqdefault.jpg`;
+      };
+      videoPosterImg.src = `https://img.youtube.com/vi/${work.youtubeId}/maxresdefault.jpg`;
+      videoPosterImg.alt = `${work.title} preview`;
 
       splitModal.classList.remove('hidden');
     }
 
     function closeWorkModal() {
-      minimizeVideo();
+      closeTheatre();
       splitModal.classList.add('hidden');
       svIframe.src = 'about:blank';
-      const activeYt = document.getElementById('yt-iframe');
-      if (activeYt) activeYt.src = 'about:blank';
     }
 
     document.getElementById('modal-close-btn').addEventListener('click', closeWorkModal);
@@ -1137,8 +1084,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (videoStage.classList.contains('maximized')) {
-          minimizeVideo();
+        if (!theatreModal.classList.contains('hidden')) {
+          closeTheatre();
         } else if (!splitModal.classList.contains('hidden')) {
           closeWorkModal();
         } else if (!aboutModal.classList.contains('hidden')) {

@@ -790,11 +790,10 @@
     }).addTo(map);
 
     // 1:400K Taiwan Geology Overlay (Default Active)
-    const geologyOverlay = L.imageOverlay('taiwan-geology-400k.jpg', taiwanBounds, {
-      opacity: 0.94,
-      interactive: false,
-      errorOverlayUrl: geologyFallbackSvg
-    }).addTo(map);
+    const geologyLayer = L.tileLayer('https://gis.sinica.edu.tw/tileserver/file-exists.php?img=TW_Geology_1926-png-{z}-{x}-{y}', {
+  maxZoom: 18,
+  attribution: '© Academia Sinica / 臺灣百年歷史地圖'
+});
 
     // Map Layer Switcher Logic (2 tabs only)
     const geologyNote = document.getElementById('geology-note');

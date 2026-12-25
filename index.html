@@ -864,9 +864,9 @@
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
     });
 
-    // Layer 2: ESRI World Shaded Relief (純地形暈渲、無文字道路、鎖定 maxNativeZoom 防止報錯)
-    const digitalTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', {
-      maxNativeZoom: 8,
+   // Layer 2: ESRI World Hillshade (高解析 3D 地形光影模擬、零文字道路、支援拉近至 Zoom 15 依然銳利)
+    const digitalTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 15,
       maxZoom: 18,
       attribution: 'Tiles &copy; Esri / USGS'
     });

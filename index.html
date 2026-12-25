@@ -1051,7 +1051,13 @@
       svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,${heading},0,0,0&output=svembed`;
       svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}&heading=${heading}`;
 
-      // Auto-fetch high-res YouTube thumbnail with safe fallback
+      // Auto-fetch high-res YouTube thumbnail with smart fallback (handles YouTube's 120x90 blank placeholder)
+      videoPosterImg.onload = () => {
+        if (videoPosterImg.naturalWidth <= 120) {
+          videoPosterImg.onload = null;
+          videoPosterImg.src = `https://img.youtube.com/vi/${work.youtubeId}/hqdefault.jpg`;
+        }
+      };
       videoPosterImg.onerror = () => {
         videoPosterImg.onerror = null;
         videoPosterImg.src = `https://img.youtube.com/vi/${work.youtubeId}/hqdefault.jpg`;

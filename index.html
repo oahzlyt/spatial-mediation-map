@@ -600,13 +600,7 @@
               <span id="modal-duration">4:05</span>
               <span>·</span>
               <span id="modal-coords" class="text-neutral-600">25.1536, 121.5437</span>
-              <button
-                type="button"
-                id="expand-video-btn"
-                class="ml-auto px-2 py-0.5 rounded border border-[#111111]/20 text-[10px] hover:bg-[#111111] hover:text-white transition-colors"
-              >
-                ⤢ Theatre
-              </button>
+              
             </div>
             <!-- Bilingual Statements -->
             <p id="modal-desc-zh" class="mt-4 text-[13px] leading-relaxed text-[#111111]"></p>
@@ -1017,7 +1011,6 @@
     const videoStage = document.getElementById('video-stage-container');
     const theatreBackdrop = document.getElementById('video-theatre-backdrop');
     const minimizeVideoBtn = document.getElementById('minimize-video-btn');
-    const expandVideoBtn = document.getElementById('expand-video-btn');
 
     function maximizeVideo() {
       videoStage.classList.add('maximized');
@@ -1033,7 +1026,8 @@
 
     minimizeVideoBtn.addEventListener('click', minimizeVideo);
     theatreBackdrop.addEventListener('click', minimizeVideo);
-    expandVideoBtn.addEventListener('click', maximizeVideo);
+
+    let hasReloadedHD = false;
 
     function attachYouTubeListener() {
       if (typeof YT !== 'undefined' && YT.Player) {
@@ -1042,10 +1036,28 @@
             events: {
               onStateChange: (event) => {
                 if (event.data === YT.PlayerState.PLAYING) {
-                  maximizeVideo();
-                  // 強制提示播放器在放大後切換至高畫質
-                  if (typeof event.target.setPlaybackQuality === 'function') {
-                    event.target.setPlaybackQuality('hd1080');
+                  if (!hasReloadedHD) {
+                    hasReloadedHD = true;
+                    const currentWork = WORKS[currentWorkIndex];
+                    // 先把外框放大到 90vw x 90vh
+                    maximizeVideo();
+                    // 再直接在大框框裡重建並自動播放，讓 YouTube 一開始就抓高畫質 (1080p)
+                    const stage = document.getElementById('video-stage-container');
+                    const oldIframe = document.getElementById('yt-iframe');
+                    if (oldIframe) oldIframe.remove();
+
+                    const hdIframe = document.createElement('iframe');
+                    hdIframe.id = 'yt-iframe';
+                    hdIframe.title = 'YouTube video player';
+                    hdIframe.className = 'w-full h-full border-0';
+                    hdIframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+                    hdIframe.allowFullscreen = true;
+                    hdIframe.src = `https://www.youtube.com/embed/${currentWork.youtubeId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+                    stage.insertBefore(hdIframe, document.getElementById('minimize-video-btn'));
+
+                    setTimeout(attachYouTubeListener, 500);
+                  } else {
+                    maximizeVideo();
                   }
                 } else if (event.data === YT.PlayerState.ENDED) {
                   minimizeVideo();
@@ -1053,9 +1065,7 @@
               }
             }
           });
-        } catch (err) {
-          // 即使 API 未就緒，iframe 本身依然可以正常播放
-        }
+        } catch (err) {}
       }
     }
 
@@ -1084,6 +1094,7 @@
 
       // Rebuild a clean YouTube iframe every time to prevent disappearance
       minimizeVideo();
+      hasReloadedHD = false;
       const stage = document.getElementById('video-stage-container');
       const oldIframe = document.getElementById('yt-iframe');
       if (oldIframe) oldIframe.remove();

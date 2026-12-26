@@ -88,32 +88,13 @@
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
     }
 
-    /* Leaflet Controls minimal theme */
-    .leaflet-control-zoom {
-      border: 1px solid var(--hairline) !important;
-      border-radius: 6px !important;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
-    }
-    .leaflet-control-zoom a {
-      background: rgba(255, 255, 255, 0.92) !important;
-      color: var(--ink-charcoal) !important;
-      border-bottom: 1px solid var(--hairline) !important;
-      font-weight: 400 !important;
-      width: 34px !important;
-      height: 34px !important;
-      line-height: 34px !important;
-    }
-    .leaflet-control-zoom a:last-child {
-      border-bottom: none !important;
-    }
     .leaflet-control-attribution {
       background: rgba(255, 255, 255, 0.72) !important;
       font-size: 9px !important;
       color: #666 !important;
     }
 
-    /* Hollow White Circle Halo Markers */
+    /* Hollow White Circle Halo Markers (Authored Works) */
     @keyframes haloPulse {
       0%, 100% {
         transform: scale(1);
@@ -269,8 +250,9 @@
         width: auto !important;
         max-height: 40vh !important;
       }
+      #paper-mode-controls,
       #pegman-wrapper {
-        bottom: 98px !important;
+        bottom: 36px !important;
         right: 10px !important;
       }
     }
@@ -393,20 +375,45 @@
     </div>
   </aside>
 
-  <!-- Bottom-Right: Draggable Pegman Control -->
-  <div id="pegman-wrapper" class="fixed bottom-[106px] right-[10px] z-30 flex flex-col items-end gap-2">
+  <!-- Bottom-Right (Paper Mode ONLY): Eye / Loupe 2-Step Viewing Mode -->
+  <div id="paper-mode-controls" class="fixed bottom-8 right-4 z-30 carto-panel rounded-md p-1 flex flex-col gap-1">
+    <button
+      type="button"
+      data-paper-zoom="eye"
+      class="paper-zoom-btn active px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider bg-[#111111] text-white transition-colors flex items-center gap-1.5 whitespace-nowrap"
+      title="肉眼模式（較遠全島距離，僅可平移）"
+    >
+      <span>◎</span>
+      <span>Eye</span>
+    </button>
+    <button
+      type="button"
+      data-paper-zoom="loupe"
+      class="paper-zoom-btn px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider text-neutral-700 hover:bg-black/5 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+      title="放大鏡模式（較近局部細節，僅可平移）"
+    >
+      <span>⌕</span>
+      <span>Loupe</span>
+    </button>
+  </div>
+
+  <!-- Bottom-Right (Digital Mode ONLY): Draggable Pegman (Google Street View Entry Tool) -->
+  <div id="pegman-wrapper" class="hidden fixed bottom-8 right-4 z-30 flex flex-col items-end gap-1.5">
     <button
       type="button"
       id="pegman-btn"
-      title="Drag onto map to explore Street View or open nearby work"
-      aria-label="Drag Pegman to explore Street View"
-      class="w-[34px] h-[34px] carto-panel rounded-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:bg-white transition-transform hover:scale-105 select-none touch-none"
+      title="拖曳至地圖任意處開啟 Google 街景資料"
+      aria-label="Drag Pegman to open Google Street View"
+      class="w-10 h-10 carto-panel rounded-md flex items-center justify-center cursor-grab active:cursor-grabbing hover:bg-white transition-transform hover:scale-105 select-none touch-none"
     >
       <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="12" cy="5.2" r="2.8" fill="#d99a1e" stroke="#111111" stroke-width="1.2" />
         <path d="M8.5 10.5C8.5 9.4 9.4 8.5 10.5 8.5H13.5C14.6 8.5 15.5 9.4 15.5 10.5V15H13.8V20.5H10.2V15H8.5V10.5Z" fill="#e6b02e" stroke="#111111" stroke-width="1.2" stroke-linejoin="round" />
       </svg>
     </button>
+    <span class="px-1.5 py-0.5 rounded bg-white/80 border border-[#111111]/10 text-[8.5px] font-mono tracking-wider text-neutral-600 uppercase pointer-events-none">
+      Street View
+    </span>
   </div>
 
   <!-- Pegman Drag Ghost -->
@@ -417,14 +424,14 @@
     </svg>
   </div>
 
-  <!-- Dropped Arbitrary Location Popover -->
+  <!-- Dropped Arbitrary Location Popover (Pure Google Street View Data) -->
   <div
     id="pegman-popover"
     class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 carto-panel rounded-md px-4 py-3 flex items-center gap-4 max-w-[92vw]"
   >
     <div>
       <div class="text-[9px] font-mono uppercase tracking-[0.14em] text-neutral-500">
-        Dropped Coordinate
+        Google Street View Data
       </div>
       <div id="popover-coords" class="text-[12px] font-mono font-medium text-[#111111] mt-0.5">
         25.0000, 121.5000
@@ -437,7 +444,7 @@
       rel="noopener noreferrer"
       class="px-3 py-1.5 rounded bg-[#111111] text-white text-[11px] font-medium hover:bg-[#c84b31] transition-colors whitespace-nowrap"
     >
-      Open Google Street View ↗
+      Open Street View ↗
     </a>
     <button
       type="button"
@@ -472,10 +479,10 @@
       </h2>
       <div class="mt-4 space-y-4 text-[13px] leading-relaxed text-neutral-700">
         <p>
-          這是一個以地理座標為介面的錄像作品集與線上策展。網站切換於兩種地圖基底之間：<strong>數位地形圖（Digital Topographic Map）</strong>呼應數位模型空間中連綿起伏的表面；<strong>紙本地質圖（Paper Geological Map）</strong>則承載傳統媒介的物質與歷史質地。這些影片皆試圖呈現身體與空間經由運動所生成的連綿場域，並在影像媒介面的湍動之中，顯影出一種感知的質地。
+          這是一個以地理座標為介面的錄像作品集與線上策展。網站切換於兩種地圖基底之間：<strong>紙本地質圖（Paper Geological Map）</strong>承載傳統媒介的物質與歷史質地，僅能平移與切換肉眼／放大鏡兩種距離；<strong>數位地形圖（Digital Topographic Map）</strong>呼應數位模型空間中連綿起伏的表面，支援無段縮放並附有進入 Google 街景資料的工具（Pegman）。地圖上的空心圓圈則是藝術家親自拍攝、剪輯與組織的錄像作品，兩者代表著截然不同的影像來源。
         </p>
         <p class="text-[12.5px] text-neutral-600 pt-3 border-t border-[#111111]/10">
-          This site functions as a geo-indexed video portfolio and online exhibition. Toggling between two cartographic substrates—the <strong>Digital Topographic Map</strong>, reflecting the continuous surface of digital modeling space, and the <strong>Paper Geological Map</strong>, carrying the tactile texture of traditional print media—each work traces a continuous spatial field shaped by motion, revealing a sensory texture through the turbulence of the moving-image medium.
+          This site functions as a geo-indexed video portfolio and online exhibition. Toggling between two cartographic substrates—the <strong>Paper Geological Map</strong> (panning only, with Eye / Loupe distances) and the <strong>Digital Topographic Map</strong> (continuous zoom, accompanied by the Pegman tool for entering Google Street View data)—the hollow circle markers indicate authored films shot, edited, and organized by the artist, intentionally separated from pre-constructed Street View imagery.
         </p>
       </div>
       <div class="mt-6 pt-3 border-t border-[#111111]/10 text-[10px] font-mono text-neutral-500 flex justify-between">
@@ -526,7 +533,7 @@
           ></iframe>
           <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
             <span class="px-2 py-1 rounded bg-black/70 text-white text-[9.5px] font-mono tracking-wider uppercase">
-              Street View
+              Google Street View
             </span>
             <a
               id="sv-external-link"
@@ -542,7 +549,7 @@
 
         <!-- Right Pane: Auto-Fetched High-Res YouTube Poster + Bilingual Details + Navigation -->
         <div class="flex flex-col p-4 sm:p-6 bg-[#fcfcfa] overflow-y-auto thin-scroll">
-          <!-- High-Res Poster Button (Clicking opens Theatre Modal directly at full 90vw x 90vh HD size) -->
+          <!-- High-Res Poster Button -->
           <button
             type="button"
             id="video-poster-btn"
@@ -604,16 +611,14 @@
     </div>
   </div>
 
-  <!-- Full-Screen Theatre Overlay (Created directly at 90vw x 90vh so YouTube starts in HD) -->
+  <!-- Full-Screen Theatre Overlay -->
   <div
     id="theatre-modal"
     class="hidden fixed inset-0 z-[120] bg-black/92 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
     role="dialog"
     aria-modal="true"
   >
-    <div id="theatre-stage" class="relative w-[92vw] max-w-[1440px] aspect-video max-h-[88vh] bg-black rounded-lg overflow-hidden shadow-2xl">
-      <!-- Clean iframe injected dynamically on click -->
-    </div>
+    <div id="theatre-stage" class="relative w-[92vw] max-w-[1440px] aspect-video max-h-[88vh] bg-black rounded-lg overflow-hidden shadow-2xl"></div>
     <button
       type="button"
       id="close-theatre-btn"
@@ -823,16 +828,14 @@
       }
     ];
 
-    // Initialize Leaflet Map (Centered on Taiwan)
+    // Initialize Leaflet Map (No +/- zoom buttons for either mode)
     const taiwanBounds = [[21.85, 119.85], [25.38, 122.12]];
     const map = L.map('map', {
       zoomControl: false,
       attributionControl: true
     }).fitBounds(taiwanBounds, { padding: [32, 32] });
 
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    // Layer 1 Base: ESRI World Light Gray Base (FREE, NO API KEY)
+    // Layer 1 Base: ESRI World Light Gray Base
     const whiteBorderBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16,
       attribution: 'Tiles &copy; Esri'
@@ -846,19 +849,61 @@
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
     });
 
-    // Layer 2: ESRI World Hillshade (高解析 3D 地形光影模擬、零文字道路、支援拉近至 Zoom 15 依然銳利)
+    // Layer 2: ESRI World Hillshade
     const digitalTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 15,
       maxZoom: 18,
       attribution: 'Tiles &copy; Esri / USGS'
     });
 
-    // Default active: Paper Geological Map
+    // Paper Mode State (Panning only, 2 fixed distances: Eye=8, Loupe=11)
+    const PAPER_ZOOM_LEVELS = { eye: 8, loupe: 11 };
+    let currentLayer = 'paper';
+    let currentPaperZoomKey = 'eye';
+
+    const paperModeControls = document.getElementById('paper-mode-controls');
+    const pegmanWrapper = document.getElementById('pegman-wrapper');
+    const pegmanPopover = document.getElementById('pegman-popover');
+
+    function applyPaperZoomLock() {
+      map.scrollWheelZoom.disable();
+      map.doubleClickZoom.disable();
+      map.touchZoom.disable();
+      map.boxZoom.disable();
+      map.keyboard.disable();
+    }
+
+    function applyDigitalFreeZoom() {
+      map.scrollWheelZoom.enable();
+      map.doubleClickZoom.enable();
+      map.touchZoom.enable();
+      map.boxZoom.enable();
+      map.keyboard.enable();
+    }
+
+    function setPaperZoomMode(modeKey) {
+      currentPaperZoomKey = modeKey;
+      const targetZoom = PAPER_ZOOM_LEVELS[modeKey];
+      map.setZoom(targetZoom, { animate: true });
+
+      document.querySelectorAll('.paper-zoom-btn').forEach(btn => {
+        const active = btn.dataset.paperZoom === modeKey;
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('bg-[#111111]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-neutral-700', !active);
+      });
+    }
+
+    document.querySelectorAll('.paper-zoom-btn').forEach(btn => {
+      btn.addEventListener('click', () => setPaperZoomMode(btn.dataset.paperZoom));
+    });
+
+    // Default active: Paper Geological Map (Eye Mode)
     whiteBorderBase.addTo(map);
     geologyOverlay.addTo(map);
-
-    // Map Layer Switcher
-    let currentLayer = 'paper';
+    applyPaperZoomLock();
+    map.setZoom(PAPER_ZOOM_LEVELS.eye, { animate: false });
 
     function switchMapLayer(layerKey) {
       if (layerKey === currentLayer) return;
@@ -866,15 +911,23 @@
 
       document.body.classList.remove('layer-paper', 'layer-digital');
       document.body.classList.add(`layer-${layerKey}`);
+      pegmanPopover.classList.add('hidden');
 
       if (layerKey === 'paper') {
         if (map.hasLayer(digitalTopoLayer)) map.removeLayer(digitalTopoLayer);
         whiteBorderBase.addTo(map);
         geologyOverlay.addTo(map);
+        paperModeControls.classList.remove('hidden');
+        pegmanWrapper.classList.add('hidden');
+        applyPaperZoomLock();
+        map.setZoom(PAPER_ZOOM_LEVELS[currentPaperZoomKey], { animate: true });
       } else {
         if (map.hasLayer(whiteBorderBase)) map.removeLayer(whiteBorderBase);
         if (map.hasLayer(geologyOverlay)) map.removeLayer(geologyOverlay);
         digitalTopoLayer.addTo(map);
+        paperModeControls.classList.add('hidden');
+        pegmanWrapper.classList.remove('hidden');
+        applyDigitalFreeZoom();
       }
 
       document.querySelectorAll('.layer-btn').forEach(btn => {
@@ -890,7 +943,7 @@
       btn.addEventListener('click', () => switchMapLayer(btn.dataset.layer));
     });
 
-    // Marker Factory: Hollow White Circle + Soft Halo Pulse + Index Label
+    // Marker Factory: Hollow White Circle (Authored Works)
     function createHaloMarkerIcon(numStr, isActive = false) {
       return L.divIcon({
         className: 'custom-marker-wrapper',
@@ -961,11 +1014,18 @@
         worksListEl.appendChild(li);
       });
 
-      if (filtered.length === 1) {
-        map.flyTo([filtered[0].lat, filtered[0].lng], 12, { duration: 1.0 });
-      } else if (filtered.length > 1) {
-        const groupBounds = L.latLngBounds(filtered.map(w => [w.lat, w.lng]));
-        map.flyToBounds(groupBounds, { padding: [70, 70], duration: 1.0 });
+      // Respect Paper Mode fixed zoom when switching categories
+      if (currentLayer === 'paper') {
+        if (filtered.length === 1) {
+          map.panTo([filtered[0].lat, filtered[0].lng], { animate: true, duration: 0.8 });
+        }
+      } else {
+        if (filtered.length === 1) {
+          map.flyTo([filtered[0].lat, filtered[0].lng], 12, { duration: 1.0 });
+        } else if (filtered.length > 1) {
+          const groupBounds = L.latLngBounds(filtered.map(w => [w.lat, w.lng]));
+          map.flyToBounds(groupBounds, { padding: [70, 70], duration: 1.0 });
+        }
       }
     }
 
@@ -1035,7 +1095,13 @@
 
     function openWorkModal(work) {
       currentWorkIndex = WORKS.findIndex(w => w.index === work.index);
-      map.flyTo([work.lat, work.lng], 15, { duration: 1.0 });
+
+      // Paper mode: pan only (respect current Eye/Loupe zoom). Digital mode: fly smoothly.
+      if (currentLayer === 'paper') {
+        map.panTo([work.lat, work.lng], { animate: true, duration: 0.8 });
+      } else {
+        map.flyTo([work.lat, work.lng], 15, { duration: 1.0 });
+      }
 
       document.getElementById('modal-index').textContent = work.index;
       document.getElementById('modal-cat-badge').textContent = work.categoryLabel;
@@ -1051,7 +1117,7 @@
       svIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${work.lat},${work.lng}&cbp=11,${heading},0,0,0&output=svembed`;
       svExternalLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${work.lat},${work.lng}&heading=${heading}`;
 
-      // Auto-fetch high-res YouTube thumbnail with smart fallback (handles YouTube's 120x90 blank placeholder)
+      // Auto-fetch high-res YouTube thumbnail with smart fallback
       videoPosterImg.onload = () => {
         if (videoPosterImg.naturalWidth <= 120) {
           videoPosterImg.onload = null;
@@ -1100,10 +1166,9 @@
       }
     });
 
-    // Draggable Pegman Street View Explorer
+    // Draggable Pegman: Strictly Google Street View Data Tool (never snaps to authored works)
     const pegmanBtn = document.getElementById('pegman-btn');
     const pegmanGhost = document.getElementById('pegman-ghost');
-    const pegmanPopover = document.getElementById('pegman-popover');
     const popoverCoords = document.getElementById('popover-coords');
     const popoverSvLink = document.getElementById('popover-sv-link');
     document.getElementById('popover-close').addEventListener('click', () => {
@@ -1138,25 +1203,11 @@
       const mapRect = document.getElementById('map').getBoundingClientRect();
       const latLng = map.containerPointToLatLng([clientX - mapRect.left, clientY - mapRect.top]);
 
-      let nearestWork = null;
-      let minDist = Infinity;
-      WORKS.forEach(work => {
-        const d = map.distance(latLng, L.latLng(work.lat, work.lng));
-        if (d < minDist) {
-          minDist = d;
-          nearestWork = work;
-        }
-      });
-
-      if (nearestWork && minDist <= 3000) {
-        openWorkModal(nearestWork);
-      } else {
-        const latStr = latLng.lat.toFixed(5);
-        const lngStr = latLng.lng.toFixed(5);
-        popoverCoords.textContent = `${latStr}, ${lngStr}`;
-        popoverSvLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${latStr},${lngStr}`;
-        pegmanPopover.classList.remove('hidden');
-      }
+      const latStr = latLng.lat.toFixed(5);
+      const lngStr = latLng.lng.toFixed(5);
+      popoverCoords.textContent = `${latStr}, ${lngStr}`;
+      popoverSvLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${latStr},${lngStr}`;
+      pegmanPopover.classList.remove('hidden');
     }
 
     pegmanBtn.addEventListener('mousedown', startPegmanDrag);

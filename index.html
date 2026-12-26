@@ -20,7 +20,7 @@
   <!-- Google Fonts: Serif (Noto Serif TC + Playfair Display) & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -246,7 +246,7 @@
         top: auto !important;
         bottom: 10px !important;
         left: 10px !important;
-        right: 54px !important;
+        right: 58px !important;
         width: auto !important;
         max-height: 40vh !important;
       }
@@ -375,25 +375,25 @@
     </div>
   </aside>
 
-  <!-- Bottom-Right (Paper Mode ONLY): Eye / Loupe 2-Step Viewing Mode -->
+  <!-- Bottom-Right (Paper Mode ONLY): Pure Symbol Eye (◎) / Loupe (⌕) Toggle -->
   <div id="paper-mode-controls" class="fixed bottom-8 right-4 z-30 carto-panel rounded-md p-1 flex flex-col gap-1">
     <button
       type="button"
       data-paper-zoom="eye"
-      class="paper-zoom-btn active px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider bg-[#111111] text-white transition-colors flex items-center gap-1.5 whitespace-nowrap"
-      title="肉眼模式（較遠全島距離，僅可平移）"
+      class="paper-zoom-btn active w-9 h-9 rounded text-[15px] leading-none bg-[#111111] text-white transition-colors flex items-center justify-center"
+      title="肉眼模式（全島距離，僅可平移）"
+      aria-label="Eye view mode"
     >
-      <span>◎</span>
-      <span>Eye</span>
+      ◎
     </button>
     <button
       type="button"
       data-paper-zoom="loupe"
-      class="paper-zoom-btn px-2.5 py-1.5 rounded text-[10px] font-mono tracking-wider text-neutral-700 hover:bg-black/5 transition-colors flex items-center gap-1.5 whitespace-nowrap"
-      title="放大鏡模式（較近局部細節，僅可平移）"
+      class="paper-zoom-btn w-9 h-9 rounded text-[16px] leading-none text-neutral-700 hover:bg-black/5 transition-colors flex items-center justify-center"
+      title="放大鏡模式（局部細節，僅可平移）"
+      aria-label="Loupe view mode"
     >
-      <span>⌕</span>
-      <span>Loupe</span>
+      ⌕
     </button>
   </div>
 
@@ -424,36 +424,50 @@
     </svg>
   </div>
 
-  <!-- Dropped Arbitrary Location Popover (Pure Google Street View Data) -->
+  <!-- Dropped Arbitrary Location Street View Modal -->
   <div
-    id="pegman-popover"
-    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 carto-panel rounded-md px-4 py-3 flex items-center gap-4 max-w-[92vw]"
+    id="pegman-sv-modal"
+    class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
   >
-    <div>
-      <div class="text-[9px] font-mono uppercase tracking-[0.14em] text-neutral-500">
-        Google Street View Data
+    <div class="bg-[#fcfcfa] border border-[#111111]/20 rounded-lg shadow-2xl w-full max-w-4xl h-[75vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-[#111111]/12 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-[10px] font-mono uppercase tracking-[0.12em] text-[#111111] font-semibold">Google Street View Data</span>
+          <span class="text-neutral-300">|</span>
+          <span id="pegman-sv-coords" class="text-[11px] font-mono text-neutral-500">25.00000, 121.50000</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            id="pegman-sv-external"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded bg-[#111111] hover:bg-[#c84b31] text-white text-[10px] font-mono transition-colors"
+          >
+            Open External ↗
+          </a>
+          <button
+            type="button"
+            id="pegman-sv-close"
+            class="text-neutral-500 hover:text-[#111111] text-xl leading-none px-2 py-0.5 rounded hover:bg-black/5"
+          >
+            ×
+          </button>
+        </div>
       </div>
-      <div id="popover-coords" class="text-[12px] font-mono font-medium text-[#111111] mt-0.5">
-        25.0000, 121.5000
+      <div class="flex-1 bg-neutral-200 relative">
+        <iframe
+          id="pegman-sv-iframe"
+          title="Google Street View Embed"
+          class="w-full h-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
-    <a
-      id="popover-sv-link"
-      href="#"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="px-3 py-1.5 rounded bg-[#111111] text-white text-[11px] font-medium hover:bg-[#c84b31] transition-colors whitespace-nowrap"
-    >
-      Open Street View ↗
-    </a>
-    <button
-      type="button"
-      id="popover-close"
-      aria-label="Close coordinate popover"
-      class="text-neutral-400 hover:text-[#111111] text-base leading-none px-1"
-    >
-      ×
-    </button>
   </div>
 
   <!-- Curatorial Statement Modal (About) -->
@@ -589,19 +603,19 @@
             <p id="modal-desc-en" class="mt-2.5 text-[12.5px] leading-relaxed text-neutral-600"></p>
           </div>
 
-          <!-- Previous / Next Work Roaming Buttons -->
+          <!-- Previous / Next Work Borderless Text Navigation (Bold + Underline on Hover) -->
           <div class="mt-auto pt-6 flex items-center justify-between gap-3 border-t border-[#111111]/10">
             <button
               type="button"
               id="prev-work-btn"
-              class="px-3.5 py-2 rounded border border-[#111111]/20 bg-white hover:bg-[#111111] hover:text-white text-[11px] font-mono uppercase tracking-wider transition-colors"
+              class="py-1 text-[11px] font-mono uppercase tracking-[0.1em] text-neutral-500 hover:text-[#111111] hover:font-bold hover:underline underline-offset-4 transition-all cursor-pointer"
             >
               ← Previous
             </button>
             <button
               type="button"
               id="next-work-btn"
-              class="px-3.5 py-2 rounded border border-[#111111]/20 bg-white hover:bg-[#111111] hover:text-white text-[11px] font-mono uppercase tracking-wider transition-colors"
+              class="py-1 text-[11px] font-mono uppercase tracking-[0.1em] text-neutral-500 hover:text-[#111111] hover:font-bold hover:underline underline-offset-4 transition-all cursor-pointer"
             >
               Next Work →
             </button>
@@ -841,10 +855,11 @@
       attribution: 'Tiles &copy; Esri'
     });
 
-    // Layer 1 Overlay: 2016 Geologic Map of Taiwan (Academia Sinica WMTS)
+    // Layer 1 Overlay: 2016 Geologic Map of Taiwan (Academia Sinica WMTS, Retina sharp)
     const geologyOverlay = L.tileLayer('https://gis.sinica.edu.tw/tileserver/happyman.php?img=geo2016-png-{z}-{x}-{y}', {
       maxNativeZoom: 12,
       maxZoom: 18,
+      detectRetina: true,
       opacity: 0.92,
       attribution: '© Academia Sinica / 2016 四十萬分之一臺灣地質圖'
     });
@@ -856,14 +871,13 @@
       attribution: 'Tiles &copy; Esri / USGS'
     });
 
-    // Paper Mode State (Panning only, 2 fixed distances: Eye=8, Loupe=11)
-    const PAPER_ZOOM_LEVELS = { eye: 8, loupe: 11 };
+    // Paper Mode State (Panning only, 2 crisp native distances: Eye=9, Loupe=12)
+    const PAPER_ZOOM_LEVELS = { eye: 9, loupe: 12 };
     let currentLayer = 'paper';
     let currentPaperZoomKey = 'eye';
 
     const paperModeControls = document.getElementById('paper-mode-controls');
     const pegmanWrapper = document.getElementById('pegman-wrapper');
-    const pegmanPopover = document.getElementById('pegman-popover');
 
     function applyPaperZoomLock() {
       map.scrollWheelZoom.disable();
@@ -911,7 +925,7 @@
 
       document.body.classList.remove('layer-paper', 'layer-digital');
       document.body.classList.add(`layer-${layerKey}`);
-      pegmanPopover.classList.add('hidden');
+      closePegmanSvModal();
 
       if (layerKey === 'paper') {
         if (map.hasLayer(digitalTopoLayer)) map.removeLayer(digitalTopoLayer);
@@ -1154,25 +1168,22 @@
       openWorkModal(WORKS[nextIdx]);
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (!theatreModal.classList.contains('hidden')) {
-          closeTheatre();
-        } else if (!splitModal.classList.contains('hidden')) {
-          closeWorkModal();
-        } else if (!aboutModal.classList.contains('hidden')) {
-          aboutModal.classList.add('hidden');
-        }
-      }
-    });
-
-    // Draggable Pegman: Strictly Google Street View Data Tool (never snaps to authored works)
+    // Draggable Pegman: Strictly Google Street View Data Tool (Directly opens embedded modal)
     const pegmanBtn = document.getElementById('pegman-btn');
     const pegmanGhost = document.getElementById('pegman-ghost');
-    const popoverCoords = document.getElementById('popover-coords');
-    const popoverSvLink = document.getElementById('popover-sv-link');
-    document.getElementById('popover-close').addEventListener('click', () => {
-      pegmanPopover.classList.add('hidden');
+    const pegmanSvModal = document.getElementById('pegman-sv-modal');
+    const pegmanSvIframe = document.getElementById('pegman-sv-iframe');
+    const pegmanSvCoords = document.getElementById('pegman-sv-coords');
+    const pegmanSvExternal = document.getElementById('pegman-sv-external');
+    const pegmanSvClose = document.getElementById('pegman-sv-close');
+
+    function closePegmanSvModal() {
+      pegmanSvModal.classList.add('hidden');
+      pegmanSvIframe.src = 'about:blank';
+    }
+    pegmanSvClose.addEventListener('click', closePegmanSvModal);
+    pegmanSvModal.addEventListener('click', (e) => {
+      if (e.target === pegmanSvModal) closePegmanSvModal();
     });
 
     let draggingPegman = false;
@@ -1181,7 +1192,7 @@
       draggingPegman = true;
       pegmanGhost.classList.remove('hidden');
       movePegmanGhost(e);
-      pegmanPopover.classList.add('hidden');
+      closePegmanSvModal();
     }
 
     function movePegmanGhost(e) {
@@ -1205,9 +1216,11 @@
 
       const latStr = latLng.lat.toFixed(5);
       const lngStr = latLng.lng.toFixed(5);
-      popoverCoords.textContent = `${latStr}, ${lngStr}`;
-      popoverSvLink.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${latStr},${lngStr}`;
-      pegmanPopover.classList.remove('hidden');
+
+      pegmanSvCoords.textContent = `${latStr}, ${lngStr}`;
+      pegmanSvIframe.src = `https://maps.google.com/maps?q=&layer=c&cbll=${latStr},${lngStr}&cbp=11,0,0,0,0&output=svembed`;
+      pegmanSvExternal.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${latStr},${lngStr}`;
+      pegmanSvModal.classList.remove('hidden');
     }
 
     pegmanBtn.addEventListener('mousedown', startPegmanDrag);
@@ -1216,6 +1229,20 @@
     window.addEventListener('touchmove', movePegmanGhost, { passive: true });
     window.addEventListener('mouseup', endPegmanDrag);
     window.addEventListener('touchend', endPegmanDrag);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!theatreModal.classList.contains('hidden')) {
+          closeTheatre();
+        } else if (!pegmanSvModal.classList.contains('hidden')) {
+          closePegmanSvModal();
+        } else if (!splitModal.classList.contains('hidden')) {
+          closeWorkModal();
+        } else if (!aboutModal.classList.contains('hidden')) {
+          aboutModal.classList.add('hidden');
+        }
+      }
+    });
 
     // Initial render
     renderCategory('all');
